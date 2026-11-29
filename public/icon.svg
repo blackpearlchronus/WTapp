@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0E1117" />
+      <stop offset="55%" stop-color="#060709" />
+      <stop offset="100%" stop-color="#040507" />
+    </linearGradient>
+    <linearGradient id="steelMain" x1="0.1" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#F8FAFC" />
+      <stop offset="28%" stop-color="#CBD5E1" />
+      <stop offset="65%" stop-color="#7C8798" />
+      <stop offset="100%" stop-color="#3B4454" />
+    </linearGradient>
+    <linearGradient id="steelHighlight" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="50%" stop-color="#E2E8F0" />
+      <stop offset="100%" stop-color="#94A3B8" />
+    </linearGradient>
+    <linearGradient id="steelRim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#475569" />
+      <stop offset="50%" stop-color="#1E2530" />
+      <stop offset="100%" stop-color="#334155" />
+    </linearGradient>
+  </defs>
+
+  <!-- Obsidian Black Plate -->
+  <rect width="512" height="512" fill="url(#bgGrad)" />
+
+  <!-- Subtle Steel Frame Bevel (inside maskable safe zone edge) -->
+  <rect
+    x="34"
+    y="34"
+    width="444"
+    height="444"
+    rx="88"
+    fill="none"
+    stroke="url(#steelRim)"
+    stroke-width="4"
+    opacity="0.65"
+  />
+
+  <!-- Flexed Steel Muscular Arm Silhouette (centered in maskable safe zone) -->
+  <g transform="translate(2, 26)">
+    <!-- Primary Forged Steel Arm Body -->
+    <path
+      d="M 366 346
+         C 388 342, 400 318, 398 286
+         C 396 246, 376 218, 344 214
+         C 324 212, 309 224, 300 236
+         C 282 192, 224 180, 194 236
+         C 186 220, 174 198, 170 176
+         C 182 174, 198 164, 206 146
+         C 212 132, 204 114, 186 108
+         C 164 102, 134 112, 122 130
+         C 112 146, 114 168, 128 184
+         C 114 218, 112 268, 128 310
+         C 134 328, 152 342, 184 348
+         C 240 356, 314 352, 366 346 Z"
+      fill="url(#steelMain)"
+    />
+
+    <!-- Machined Specular Edge Highlight on Bicep & Forearm -->
+    <path
+      d="M 134 142
+         C 144 124, 168 116, 186 122
+         M 206 238
+         C 228 198, 274 202, 292 238
+         M 312 238
+         C 326 224, 354 222, 374 242"
+      fill="none"
+      stroke="url(#steelHighlight)"
+      stroke-width="6"
+      stroke-linecap="round"
+      opacity="0.9"
+    />
+
+    <!-- Anatomical Steel Sculpt Lines (Deltoid, Bicep Crease, Fist Knuckles) -->
+    <path
+      d="M 300 236 C 318 262, 326 298, 318 338"
+      fill="none"
+      stroke="#090B0E"
+      stroke-width="8"
+      stroke-linecap="round"
+      opacity="0.72"
+    />
+    <path
+      d="M 194 236 C 184 256, 192 276, 214 282"
+      fill="none"
+      stroke="#090B0E"
+      stroke-width="8"
+      stroke-linecap="round"
+      opacity="0.78"
+    />
+    <path
+      d="M 140 168 C 156 174, 174 170, 186 156
+         M 148 144 L 184 140"
+      fill="none"
+      stroke="#090B0E"
+      stroke-width="6"
+      stroke-linecap="round"
+      opacity="0.7"
+    />
+    <path
+      d="M 156 322 C 206 332, 260 332, 304 326"
+      fill="none"
+      stroke="#1E2530"
+      stroke-width="5"
+      stroke-linecap="round"
+      opacity="0.55"
+    />
+  </g>
+</svg>

@@ -1,0 +1,6 @@
+{
+  "name": "WTapp",
+  "description": "WTapp — Personal workout tracker, planner, exercise almanac, and GCash support portal synced with Firebase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,260 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile metadata kept private to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "User display name from Google Sign-In."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "minLength": 3,
+          "maxLength": 254,
+          "description": "Verified email address of the user."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile sync."
+        }
+      },
+      "required": ["uid", "displayName", "email", "updatedAt"]
+    },
+    "WorkoutEntry": {
+      "title": "WorkoutEntry",
+      "description": "Completed workout log entry in the user's private Jotter.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Workout date in YYYY-MM-DD format."
+        },
+        "exerciseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the workout or exercise."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Weight lifted (0 for bodyweight or unweighted)."
+        },
+        "sets": {
+          "type": "integer",
+          "description": "Number of sets performed (0 to 1000)."
+        },
+        "reps": {
+          "type": "integer",
+          "description": "Repetitions per set (0 to 10000)."
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["LBS", "KG"],
+          "description": "Weight unit toggle."
+        },
+        "equipment": {
+          "type": "string",
+          "enum": ["Barbell", "Dumbbell", "Machine", "Cable", "Bodyweight", "Kettlebell", "Other"],
+          "description": "Equipment category used."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Optional sets, reps, or training notes."
+        },
+        "sourcePlanId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Optional ID of the planned workout copied into Jotter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "date", "exerciseName", "weight", "sets", "reps", "unit", "equipment", "notes", "createdAt", "updatedAt"]
+    },
+    "PlannedWorkout": {
+      "title": "PlannedWorkout",
+      "description": "Scheduled future workout entry in the user's private Workout Planner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Planned workout date in YYYY-MM-DD format."
+        },
+        "exerciseName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Name of the planned workout or exercise."
+        },
+        "weight": {
+          "type": "number",
+          "description": "Target weight (0 for bodyweight or unweighted)."
+        },
+        "sets": {
+          "type": "integer",
+          "description": "Planned number of sets (0 to 1000)."
+        },
+        "reps": {
+          "type": "integer",
+          "description": "Planned repetitions per set (0 to 10000)."
+        },
+        "unit": {
+          "type": "string",
+          "enum": ["LBS", "KG"],
+          "description": "Weight unit toggle."
+        },
+        "equipment": {
+          "type": "string",
+          "enum": ["Barbell", "Dumbbell", "Machine", "Cable", "Bodyweight", "Kettlebell", "Other"],
+          "description": "Equipment category planned."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 1000,
+          "description": "Optional planned sets, reps, or target cues."
+        },
+        "done": {
+          "type": "boolean",
+          "description": "Whether the planned workout has been completed."
+        },
+        "copiedToJotter": {
+          "type": "boolean",
+          "description": "Whether this completed plan has been copied to Jotter."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "date", "exerciseName", "weight", "unit", "equipment", "notes", "done", "copiedToJotter", "createdAt", "updatedAt"]
+    },
+    "DonationConfig": {
+      "title": "DonationConfig",
+      "description": "Admin-managed GCash QR picture and account details for WTapp donations.",
+      "type": "object",
+      "properties": {
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Heading shown in the GCash donation portal."
+        },
+        "message": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Support appeal message explaining how donations help maintain WTapp."
+        },
+        "gcashAccountName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Optional GCash account name."
+        },
+        "gcashNumber": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Optional GCash mobile number."
+        },
+        "gcashQrImage": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 300000,
+          "description": "Uploaded GCash QR code image (compressed raster data URL or HTTPS/local path)."
+        },
+        "updatedBy": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Admin UID who last updated the GCash donation settings."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest update."
+        }
+      },
+      "required": [
+        "headline",
+        "message",
+        "gcashAccountName",
+        "gcashNumber",
+        "gcashQrImage",
+        "updatedBy",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user account profile document."
+    },
+    "/users/{uid}/workouts/{workoutId}": {
+      "schema": { "$ref": "#/entities/WorkoutEntry" },
+      "description": "Private completed workout logs for the Jotter and Dashboard."
+    },
+    "/users/{uid}/plans/{planId}": {
+      "schema": { "$ref": "#/entities/PlannedWorkout" },
+      "description": "Private future workout plans for the Workout Planner."
+    },
+    "/appConfig/{configId}": {
+      "schema": { "$ref": "#/entities/DonationConfig" },
+      "description": "Admin-managed GCash donation portal configuration readable by signed-in users."
+    }
+  }
+}

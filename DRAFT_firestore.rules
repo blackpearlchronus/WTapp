@@ -1,0 +1,231 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-deny all paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Primitive Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isVerifiedUser() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        request.auth.token.email == 'johnmanzano1986@gmail.com' ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidDateString(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidUnit(u) {
+      return u in ['LBS', 'KG'];
+    }
+
+    function isValidEquipment(eq) {
+      return eq in ['Barbell', 'Dumbbell', 'Machine', 'Cable', 'Bodyweight', 'Kettlebell', 'Other'];
+    }
+
+    function isValidNonNegativeNumber(n, maxVal) {
+      return (n is int || n is float) && n >= 0 && n <= maxVal;
+    }
+
+    function isValidNonNegativeInt(n, maxVal) {
+      return n is int && n >= 0 && n <= maxVal;
+    }
+
+    function isSafeQrImage(u) {
+      return u is string && u.size() <= 300000 && (
+        u == '' ||
+        (u.size() > 22 && u[0:22] == 'data:image/png;base64,') ||
+        (u.size() > 23 && (u[0:23] == 'data:image/jpeg;base64,' || u[0:23] == 'data:image/webp;base64,')) ||
+        (u.size() <= 500 && u.matches('^https://[^\\s]+$')) ||
+        (u.size() <= 200 && u.matches('^/[a-zA-Z0-9_\\-./]+\\.(png|jpg|jpeg|webp)$'))
+      );
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data, uid) {
+      return data.keys().hasAll(['uid', 'displayName', 'email', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'displayName', 'email', 'updatedAt']) &&
+        data.uid == uid &&
+        data.uid == request.auth.uid &&
+        data.displayName is string && data.displayName.size() <= 120 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 254 &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidWorkoutBase(data, uid) {
+      return data.uid == uid &&
+        data.uid == request.auth.uid &&
+        isValidDateString(data.date) &&
+        data.exerciseName is string && data.exerciseName.size() >= 1 && data.exerciseName.size() <= 120 &&
+        isValidNonNegativeNumber(data.weight, 10000) &&
+        (!('sets' in data) || isValidNonNegativeInt(data.sets, 1000)) &&
+        (!('reps' in data) || isValidNonNegativeInt(data.reps, 10000)) &&
+        isValidUnit(data.unit) &&
+        isValidEquipment(data.equipment) &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        (!('sourcePlanId' in data) || isValidId(data.sourcePlanId)) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidWorkoutCreate(data, uid) {
+      return data.keys().hasAll(['uid', 'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'sourcePlanId', 'createdAt', 'updatedAt']) &&
+        isValidWorkoutBase(data, uid) &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidWorkoutUpdate(data, prev, uid) {
+      return data.keys().hasAll(['uid', 'date', 'exerciseName', 'weight', 'unit', 'equipment', 'notes', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'sourcePlanId', 'createdAt', 'updatedAt']) &&
+        isValidWorkoutBase(data, uid) &&
+        data.uid == prev.uid &&
+        data.createdAt == prev.createdAt &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPlanBase(data, uid) {
+      return data.uid == uid &&
+        data.uid == request.auth.uid &&
+        isValidDateString(data.date) &&
+        data.exerciseName is string && data.exerciseName.size() >= 1 && data.exerciseName.size() <= 120 &&
+        isValidNonNegativeNumber(data.weight, 10000) &&
+        (!('sets' in data) || isValidNonNegativeInt(data.sets, 1000)) &&
+        (!('reps' in data) || isValidNonNegativeInt(data.reps, 10000)) &&
+        isValidUnit(data.unit) &&
+        isValidEquipment(data.equipment) &&
+        data.notes is string && data.notes.size() <= 1000 &&
+        data.done is bool &&
+        data.copiedToJotter is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPlanCreate(data, uid) {
+      return data.keys().hasAll(['uid', 'date', 'exerciseName', 'weight', 'unit', 'equipment', 'notes', 'done', 'copiedToJotter', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'done', 'copiedToJotter', 'createdAt', 'updatedAt']) &&
+        isValidPlanBase(data, uid) &&
+        data.done == false &&
+        data.copiedToJotter == false &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPlanUpdate(data, prev, uid) {
+      return data.keys().hasAll(['uid', 'date', 'exerciseName', 'weight', 'unit', 'equipment', 'notes', 'done', 'copiedToJotter', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'done', 'copiedToJotter', 'createdAt', 'updatedAt']) &&
+        isValidPlanBase(data, uid) &&
+        data.uid == prev.uid &&
+        data.createdAt == prev.createdAt &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidDonationConfig(data) {
+      return data.keys().hasAll([
+          'headline', 'message', 'gcashAccountName', 'gcashNumber',
+          'gcashQrImage', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'headline', 'message', 'gcashAccountName', 'gcashNumber',
+          'gcashQrImage', 'updatedBy', 'updatedAt'
+        ]) &&
+        data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 120 &&
+        data.message is string && data.message.size() <= 500 &&
+        data.gcashAccountName is string && data.gcashAccountName.size() <= 120 &&
+        data.gcashNumber is string && data.gcashNumber.size() <= 40 &&
+        isSafeQrImage(data.gcashQrImage) &&
+        isValidId(data.updatedBy) &&
+        data.updatedBy == request.auth.uid &&
+        data.updatedAt == request.time;
+    }
+
+    // --- Collection Rules ---
+    match /test/connection {
+      allow get: if isSignedIn();
+      allow list, write: if false;
+    }
+
+    match /admins/{adminUid} {
+      allow get: if isOwner(adminUid) && isValidId(adminUid);
+      allow list, write: if false;
+    }
+
+    match /users/{uid} {
+      allow get: if isOwner(uid) && isValidId(uid);
+      allow list: if false;
+      allow create: if isOwner(uid) && isValidId(uid) && isValidUserProfile(incoming(), uid);
+      allow update: if isOwner(uid) && isValidId(uid) && isValidUserProfile(incoming(), uid);
+      allow delete: if false;
+
+      match /workouts/{workoutId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(workoutId);
+        allow list: if isOwner(uid) && isValidId(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(workoutId) && isValidWorkoutCreate(incoming(), uid);
+        allow update: if isOwner(uid) && isValidId(uid) && isValidId(workoutId) &&
+          isValidWorkoutUpdate(incoming(), existing(), uid) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'updatedAt'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(workoutId);
+      }
+
+      match /plans/{planId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(planId);
+        allow list: if isOwner(uid) && isValidId(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(planId) && isValidPlanCreate(incoming(), uid);
+        allow update: if isOwner(uid) && isValidId(uid) && isValidId(planId) &&
+          isValidPlanUpdate(incoming(), existing(), uid) && (
+            (!existing().done && incoming().diff(existing()).affectedKeys().hasOnly([
+              'date', 'exerciseName', 'weight', 'sets', 'reps', 'unit', 'equipment', 'notes', 'updatedAt'
+            ])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'done', 'copiedToJotter', 'updatedAt'
+            ])) ||
+            (incoming().diff(existing()).affectedKeys().hasOnly([
+              'done', 'updatedAt'
+            ])) ||
+            (existing().done && incoming().diff(existing()).affectedKeys().hasOnly([
+              'copiedToJotter', 'updatedAt'
+            ]))
+          );
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(planId);
+      }
+    }
+
+    match /appConfig/{configId} {
+      allow get: if isSignedIn() && configId == 'donations';
+      allow list: if false;
+      allow create: if isAdmin() && configId == 'donations' && isValidDonationConfig(incoming());
+      allow update: if isAdmin() && configId == 'donations' && isValidDonationConfig(incoming());
+      allow delete: if false;
+    }
+  }
+}

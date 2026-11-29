@@ -1,0 +1,332 @@
+[
+  {
+    "id": "ex-barbell-bench-press",
+    "name": "Barbell Bench Press",
+    "bodyPart": "Chest",
+    "targetMuscles": ["Pectoralis Major", "Anterior Deltoids", "Triceps"],
+    "equipment": "Barbell",
+    "image": "/src/assets/images/exercise_chest_bench_1795938593998.jpg",
+    "instructions": [
+      "Lie flat on a bench with eyes directly beneath the barbell and feet planted firmly on the floor.",
+      "Grip the bar slightly wider than shoulder-width, retract your shoulder blades, and establish a slight natural arch.",
+      "Unrack the bar over your shoulders, lower it with control to your mid-chest while keeping elbows tucked ~45 degrees.",
+      "Press the bar back up powerfully until your arms are locked out without losing upper-back tightness."
+    ]
+  },
+  {
+    "id": "ex-incline-dumbbell-press",
+    "name": "Incline Dumbbell Press",
+    "bodyPart": "Chest",
+    "targetMuscles": ["Upper Pectorals", "Anterior Deltoids", "Triceps"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_chest_bench_1795938593998.jpg",
+    "instructions": [
+      "Set an adjustable bench to a 30-to-45 degree incline and sit back with a dumbbell resting on each thigh.",
+      "Kick the dumbbells up to shoulder height with palms facing forward and shoulder blades pinned into the pad.",
+      "Lower the weights smoothly until your upper arms are parallel to the floor or slightly below.",
+      "Drive both dumbbells up and slightly inward until they nearly meet above your upper chest."
+    ]
+  },
+  {
+    "id": "ex-cable-chest-fly",
+    "name": "Cable Chest Fly",
+    "bodyPart": "Chest",
+    "targetMuscles": ["Pectoralis Major", "Serratus Anterior"],
+    "equipment": "Cable",
+    "image": "/src/assets/images/exercise_chest_bench_1795938593998.jpg",
+    "instructions": [
+      "Set both cable pulleys to shoulder height and grasp one handle in each hand.",
+      "Step forward into a staggered stance with a slight lean and soft bend in your elbows.",
+      "Sweep your hands together in a wide arc in front of your chest, squeezing the pectorals at peak contraction.",
+      "Return slowly along the same arc until you feel a controlled stretch across your chest."
+    ]
+  },
+  {
+    "id": "ex-bent-over-barbell-row",
+    "name": "Bent-Over Barbell Row",
+    "bodyPart": "Back",
+    "targetMuscles": ["Latissimus Dorsi", "Rhomboids", "Posterior Deltoids"],
+    "equipment": "Barbell",
+    "image": "/src/assets/images/exercise_back_row_1795938593525.jpg",
+    "instructions": [
+      "Stand with feet hip-width apart and grip the barbell just outside your knees with an overhand grip.",
+      "Hinge at the hips until your torso is angled roughly 45 degrees while keeping your spine neutral.",
+      "Pull the barbell toward your lower ribcage by driving your elbows back and squeezing your shoulder blades.",
+      "Lower the bar under control to full arm extension before starting the next repetition."
+    ]
+  },
+  {
+    "id": "ex-lat-pulldown",
+    "name": "Wide-Grip Lat Pulldown",
+    "bodyPart": "Back",
+    "targetMuscles": ["Latissimus Dorsi", "Teres Major", "Biceps"],
+    "equipment": "Cable",
+    "image": "/src/assets/images/exercise_back_row_1795938593525.jpg",
+    "instructions": [
+      "Adjust the thigh pad snugly over your legs and grasp the overhead bar wider than shoulder-width.",
+      "Lean your torso back slightly (~10–15 degrees) and depress your shoulder blades before pulling.",
+      "Pull the bar smoothly down toward your upper collarbone by driving your elbows down toward your hips.",
+      "Control the bar back to the top until your lats achieve a full overhead stretch."
+    ]
+  },
+  {
+    "id": "ex-single-arm-dumbbell-row",
+    "name": "Single-Arm Dumbbell Row",
+    "bodyPart": "Back",
+    "targetMuscles": ["Latissimus Dorsi", "Middle Trapezius", "Rhomboids"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_back_row_1795938593525.jpg",
+    "instructions": [
+      "Place one knee and hand on a flat bench for support while planting the opposite foot firmly on the floor.",
+      "Hold a dumbbell in your free hand with your arm extended and torso parallel to the floor.",
+      "Row the dumbbell up toward your hip crease, keeping your elbow close to your body.",
+      "Lower slowly with full scapular protraction at the bottom."
+    ]
+  },
+  {
+    "id": "ex-dumbbell-overhead-press",
+    "name": "Standing Dumbbell Overhead Press",
+    "bodyPart": "Shoulders",
+    "targetMuscles": ["Anterior Deltoids", "Medial Deltoids", "Triceps"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_shoulders_press_1795938594171.jpg",
+    "instructions": [
+      "Stand tall with feet shoulder-width apart, core braced, holding dumbbells at shoulder level.",
+      "Keep wrists stacked over forearms and elbows slightly in front of the torso.",
+      "Press both dumbbells overhead until arms are straight without flaring your lower ribs.",
+      "Lower the weights back to shoulder height with steady tempo."
+    ]
+  },
+  {
+    "id": "ex-dumbbell-lateral-raise",
+    "name": "Dumbbell Lateral Raise",
+    "bodyPart": "Shoulders",
+    "targetMuscles": ["Medial Deltoids", "Supraspinatus"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_shoulders_press_1795938594171.jpg",
+    "instructions": [
+      "Stand upright holding light-to-moderate dumbbells at your sides with a soft bend in the elbows.",
+      "Raise both arms out to the sides in the scapular plane until they reach shoulder height.",
+      "Pause briefly at the top while keeping your traps relaxed.",
+      "Lower slowly over 2–3 seconds without swinging your torso."
+    ]
+  },
+  {
+    "id": "ex-face-pull",
+    "name": "Cable Face Pull",
+    "bodyPart": "Shoulders",
+    "targetMuscles": ["Posterior Deltoids", "External Rotators", "Middle Traps"],
+    "equipment": "Cable",
+    "image": "/src/assets/images/exercise_shoulders_press_1795938594171.jpg",
+    "instructions": [
+      "Attach a rope handle to a high cable pulley set around upper-chest or eye level.",
+      "Step back into a stable athletic stance holding the ends of the rope with thumbs pointing back.",
+      "Pull the rope toward your forehead while separating your hands and externally rotating your shoulders.",
+      "Extend forward smoothly while maintaining upper-back tension."
+    ]
+  },
+  {
+    "id": "ex-dumbbell-bicep-curl",
+    "name": "Standing Dumbbell Bicep Curl",
+    "bodyPart": "Arms",
+    "targetMuscles": ["Biceps Brachii", "Brachialis", "Forearms"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_arms_curl_1795938594647.jpg",
+    "instructions": [
+      "Stand upright with dumbbells at your sides, palms facing forward or neutral.",
+      "Keep your upper arms pinned near your ribs and curl the weights toward your shoulders.",
+      "Squeeze the biceps hard at the top without swinging your hips.",
+      "Lower smoothly to full elbow extension on every rep."
+    ]
+  },
+  {
+    "id": "ex-cable-tricep-pushdown",
+    "name": "Cable Tricep Rope Pushdown",
+    "bodyPart": "Arms",
+    "targetMuscles": ["Triceps Brachii"],
+    "equipment": "Cable",
+    "image": "/src/assets/images/exercise_arms_curl_1795938594647.jpg",
+    "instructions": [
+      "Attach a rope handle to the top pulley and grip both ends with elbows tucked at your sides.",
+      "Hinge slightly forward from the hips while keeping your chest lifted.",
+      "Extend your forearms downward and split the rope apart at the bottom for full contraction.",
+      "Return the handle smoothly up to ~90 degrees of elbow flexion without letting elbows drift forward."
+    ]
+  },
+  {
+    "id": "ex-hammer-curl",
+    "name": "Dumbbell Hammer Curl",
+    "bodyPart": "Arms",
+    "targetMuscles": ["Brachioradialis", "Brachialis", "Biceps"],
+    "equipment": "Dumbbell",
+    "image": "/src/assets/images/exercise_arms_curl_1795938594647.jpg",
+    "instructions": [
+      "Hold dumbbells at your sides with palms facing your torso (neutral grip).",
+      "Keeping elbows steady, curl the weights upward with thumbs leading.",
+      "Pause briefly at the top before lowering under control back to full extension."
+    ]
+  },
+  {
+    "id": "ex-barbell-back-squat",
+    "name": "Barbell Back Squat",
+    "bodyPart": "Legs",
+    "targetMuscles": ["Quadriceps", "Gluteus Maximus", "Adductors"],
+    "equipment": "Barbell",
+    "image": "/src/assets/images/exercise_legs_squat_1795938594109.jpg",
+    "instructions": [
+      "Position the barbell across your upper traps, brace your core, and unrack with feet shoulder-width apart.",
+      "Take a deep diaphragmatic breath and initiate the descent by breaking at the hips and knees together.",
+      "Descend until your hip crease drops below the top of your knees while keeping heels flat.",
+      "Drive through your mid-foot back to a strong upright lockout."
+    ]
+  },
+  {
+    "id": "ex-romanian-deadlift",
+    "name": "Barbell Romanian Deadlift",
+    "bodyPart": "Legs",
+    "targetMuscles": ["Hamstrings", "Gluteus Maximus", "Erector Spinae"],
+    "equipment": "Barbell",
+    "image": "/src/assets/images/exercise_legs_squat_1795938594109.jpg",
+    "instructions": [
+      "Stand tall holding a barbell at hip level with a shoulder-width overhand grip and soft knee bend.",
+      "Push your hips straight back while keeping the bar gliding down your thighs and shins.",
+      "Stop once you feel a deep hamstring stretch and your hips stop traveling backward.",
+      "Drive your hips forward to stand tall without hyperextending your lower back."
+    ]
+  },
+  {
+    "id": "ex-leg-press",
+    "name": "45-Degree Machine Leg Press",
+    "bodyPart": "Legs",
+    "targetMuscles": ["Quadriceps", "Glutes", "Adductors"],
+    "equipment": "Machine",
+    "image": "/src/assets/images/exercise_legs_squat_1795938594109.jpg",
+    "instructions": [
+      "Sit firmly into the sled seat with your lower back and glutes flat against the pad.",
+      "Place feet shoulder-width apart near the middle of the footplate.",
+      "Unlock the safety catches and lower the sled until your knees reach ~90 degrees or deeper without tailbone tuck.",
+      "Press the platform away smoothly without locking your knees aggressively at the top."
+    ]
+  },
+  {
+    "id": "ex-forearm-plank",
+    "name": "Forearm Plank",
+    "bodyPart": "Core",
+    "targetMuscles": ["Transverse Abdominis", "Rectus Abdominis", "Obliques"],
+    "equipment": "Bodyweight",
+    "image": "/src/assets/images/exercise_core_kettlebell_1795938594916.jpg",
+    "instructions": [
+      "Place forearms flat on a mat with elbows stacked directly beneath your shoulders.",
+      "Step feet back into a straight line from head to heels.",
+      "Squeeze glutes, tuck your pelvis slightly, and press the floor away to brace your core.",
+      "Hold steady for target duration while breathing rhythmically."
+    ]
+  },
+  {
+    "id": "ex-hanging-leg-raise",
+    "name": "Hanging Knee or Leg Raise",
+    "bodyPart": "Core",
+    "targetMuscles": ["Rectus Abdominis", "Hip Flexors", "Obliques"],
+    "equipment": "Bodyweight",
+    "image": "/src/assets/images/exercise_core_kettlebell_1795938594916.jpg",
+    "instructions": [
+      "Hang from a pull-up bar with an overhand grip and engage your shoulders slightly.",
+      "Curl your pelvis upward to bring knees or straight legs toward chest height without swinging.",
+      "Lower slowly back to a dead hang with full control."
+    ]
+  },
+  {
+    "id": "ex-cable-woodchop",
+    "name": "Cable Pallof Press",
+    "bodyPart": "Core",
+    "targetMuscles": ["Obliques", "Transverse Abdominis"],
+    "equipment": "Cable",
+    "image": "/src/assets/images/exercise_core_kettlebell_1795938594916.jpg",
+    "instructions": [
+      "Stand perpendicular to a cable stack set at chest height and hold the D-handle at your sternum.",
+      "Step sideways to create tension and plant feet shoulder-width apart.",
+      "Press the handle straight out in front of your chest, resisting rotational pull.",
+      "Pause for 2 seconds and return to your chest with control."
+    ]
+  },
+  {
+    "id": "ex-barbell-hip-thrust",
+    "name": "Barbell Hip Thrust",
+    "bodyPart": "Glutes",
+    "targetMuscles": ["Gluteus Maximus", "Hamstrings"],
+    "equipment": "Barbell",
+    "image": "",
+    "instructions": [
+      "Rest your upper back (just below shoulder blades) against a sturdy bench with a padded barbell across your hip crease.",
+      "Plant feet flat about hip-width apart so shins are vertical at the top.",
+      "Drive through your heels and squeeze glutes hard to lift hips until your torso is parallel to the floor.",
+      "Lower under control without losing ribcage tuck."
+    ]
+  },
+  {
+    "id": "ex-bulgarian-split-squat",
+    "name": "Bulgarian Split Squat",
+    "bodyPart": "Glutes",
+    "targetMuscles": ["Gluteus Maximus", "Quadriceps", "Gluteus Medius"],
+    "equipment": "Dumbbell",
+    "image": "",
+    "instructions": [
+      "Stand two feet in front of a bench, rest the top of your back foot on the pad, and hold dumbbells at your sides.",
+      "Lean your torso slightly forward and lower straight down until your back knee hovers just above the floor.",
+      "Drive forcefully through your front heel back to the starting position."
+    ]
+  },
+  {
+    "id": "ex-kettlebell-swing",
+    "name": "Kettlebell Swing",
+    "bodyPart": "Glutes",
+    "targetMuscles": ["Gluteus Maximus", "Hamstrings", "Core"],
+    "equipment": "Kettlebell",
+    "image": "/src/assets/images/exercise_core_kettlebell_1795938594916.jpg",
+    "instructions": [
+      "Stand with feet wider than hip-width and place a kettlebell a foot ahead of you.",
+      "Hinge at the hips to grip the handle, hike it back high between your thighs, then snap hips forward.",
+      "Let the kettlebell float to chest height using hip momentum, keeping arms relaxed.",
+      "Guide the bell back into the hip hinge as it descends."
+    ]
+  },
+  {
+    "id": "ex-rowing-ergometer",
+    "name": "Rowing Ergometer Intervals",
+    "bodyPart": "Cardio",
+    "targetMuscles": ["Cardiovascular System", "Legs", "Back"],
+    "equipment": "Machine",
+    "image": "",
+    "instructions": [
+      "Strap feet securely into the footplates and grab the handle with a relaxed overhand grip.",
+      "Initiate each stroke by pushing strongly with your legs while arms stay straight.",
+      "Hinge back slightly and pull the handle to your lower ribs, then reverse: arms, torso, knees."
+    ]
+  },
+  {
+    "id": "ex-assault-bike",
+    "name": "Air Bike Conditioning",
+    "bodyPart": "Cardio",
+    "targetMuscles": ["Cardiovascular System", "Full Body"],
+    "equipment": "Machine",
+    "image": "",
+    "instructions": [
+      "Adjust seat height so your knee has a slight bend at the bottom of the pedal stroke.",
+      "Push and pull the handles rhythmically in sync with your leg drive.",
+      "Maintain steady breathing across your interval or endurance block."
+    ]
+  },
+  {
+    "id": "ex-jump-rope",
+    "name": "Jump Rope Conditioning",
+    "bodyPart": "Cardio",
+    "targetMuscles": ["Cardiovascular System", "Calves", "Shoulders"],
+    "equipment": "Other",
+    "image": "",
+    "instructions": [
+      "Hold handles lightly near your hips with elbows close to your ribs.",
+      "Rotate the rope from your wrists while rebounding softly on the balls of your feet.",
+      "Keep jumps low (1–2 inches) and posture tall."
+    ]
+  }
+]
