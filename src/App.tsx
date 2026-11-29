@@ -131,17 +131,31 @@ function WTappShell() {
       }
     });
 
+    const hadPendingRedirect =
+      typeof window !== 'undefined' &&
+      window.sessionStorage.getItem('wtapp_redirect_pending') === '1';
+
     void getRedirectResult(auth)
       .then((result) => {
+        if (typeof window !== 'undefined') {
+          window.sessionStorage.removeItem('wtapp_redirect_pending');
+        }
         if (!mounted) return;
         if (result?.user) {
           setUser(result.user);
           setAuthReady(true);
           setAuthError(null);
           syncUserProfile(result.user);
+        } else if (hadPendingRedirect && !auth.currentUser) {
+          setAuthError(
+            'Google redirect sign-in could not complete because your browser blocked cross-site storage on return. Please tap "Sign in with Google" to use popup sign-in (and allow popups if prompted).'
+          );
         }
       })
       .catch((err) => {
+        if (typeof window !== 'undefined') {
+          window.sessionStorage.removeItem('wtapp_redirect_pending');
+        }
         if (!mounted) return;
         const msg = err instanceof Error ? err.message : 'Google redirect sign-in failed.';
         setAuthError(msg);

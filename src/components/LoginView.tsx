@@ -26,6 +26,7 @@ interface LoginViewProps {
 }
 
 const AUTO_SIGNIN_STORAGE_KEY = 'wtapp_auto_signin';
+const REDIRECT_PENDING_KEY = 'wtapp_redirect_pending';
 
 function getAuthErrorCode(error: unknown): string {
   return typeof error === 'object' && error !== null && 'code' in error
@@ -38,7 +39,7 @@ function formatAuthError(error: unknown): string {
   const msg = error instanceof Error ? error.message : 'Unable to sign in with Google.';
 
   if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
-    return 'Google Sign-In popup was blocked by your browser. Allow popups for this site or open WTapp in a new tab.';
+    return 'Google Sign-In popup was blocked by your browser. Please allow popups for this site and tap Sign in with Google again.';
   }
   if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
     return 'The Google sign-in window closed before finishing. Click Sign in with Google again.';
@@ -67,6 +68,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
 }) => {
   const [signingIn, setSigningIn] = useState(false);
   const [slowSignIn, setSlowSignIn] = useState(false);
+  const [popupBlocked, setPopupBlocked] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(initialError);
   const [autoSignIn, setAutoSignIn] = useState<boolean>(() => {
     if (typeof window === 'undefined') return true;
@@ -83,24 +85,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
     }
   }, []);
 
-  const isStandalonePWA = useMemo(() => {
-    if (typeof window === 'undefined') return false;
-    const nav = window.navigator as Navigator & { standalone?: boolean };
-    return (
-      window.matchMedia('(display-mode: standalone)').matches ||
-      nav.standalone === true
-    );
-  }, []);
-
-  // Keep persistence synced in the background so signInWithPopup/signInWithRedirect
-  // execute synchronously on button click without losing the browser user-gesture token.
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      window.localStorage.setItem(AUTO_SIGNIN_STORAGE_KEY, String(autoSignIn));
-    }
-    void applyAuthPersistence(autoSignIn);
-  }, [autoSignIn]);
-
   useEffect(() => {
     if (initialError) {
       setErrorMsg(initialError);
@@ -116,52 +100,55 @@ export const LoginView: React.FC<LoginViewProps> = ({
     return () => window.clearTimeout(timer);
   }, [signingIn]);
 
-  const handleGoogleSignIn = async (): Promise<void> => {
-    setErrorMsg(null);
-    setSigningIn(true);
-    try {
-      // On installed mobile PWAs where popups are unsupported, redirect directly
-      // to Google Sign-In; otherwise trigger signInWithPopup immediately on user gesture.
-      if (isStandalonePWA && !isEmbeddedFrame) {
-        await signInWithRedirect(auth, googleProvider);
-        return;
-      }
-
-      const result = await signInWithPopup(auth, googleProvider);
-      if (result.user) {
-        onAuthSuccess(result.user);
-      }
-    } catch (error) {
-      const code = getAuthErrorCode(error);
-      if (
-        !isEmbeddedFrame &&
-        (code === 'auth/popup-blocked' ||
-          code === 'auth/operation-not-supported-in-this-environment')
-      ) {
-        try {
-          await signInWithRedirect(auth, googleProvider);
-          return;
-        } catch (redirectErr) {
-          setErrorMsg(formatAuthError(redirectErr));
-          setSigningIn(false);
-          return;
-        }
-      }
-      setErrorMsg(formatAuthError(error));
-    } finally {
-      setSigningIn(false);
+  const handleToggleAutoSignIn = (checked: boolean): void => {
+    setAutoSignIn(checked);
+    if (typeof window !== 'undefined') {
+      window.localStorage.setItem(AUTO_SIGNIN_STORAGE_KEY, String(checked));
     }
+    void applyAuthPersistence(checked);
   };
 
-  const handleRedirectSignIn = async (): Promise<void> => {
+  const handleGoogleSignIn = (): void => {
+    setErrorMsg(null);
+    setPopupBlocked(false);
+    setSigningIn(true);
+
+    // Invoke signInWithPopup synchronously inside the click handler to preserve
+    // browser user activation and avoid cross-origin redirect storage partitioning.
+    signInWithPopup(auth, googleProvider)
+      .then((result) => {
+        if (result.user) {
+          onAuthSuccess(result.user);
+        }
+      })
+      .catch((error) => {
+        const code = getAuthErrorCode(error);
+        if (
+          code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment'
+        ) {
+          setPopupBlocked(true);
+        }
+        setErrorMsg(formatAuthError(error));
+      })
+      .finally(() => {
+        setSigningIn(false);
+      });
+  };
+
+  const handleRedirectSignIn = (): void => {
     setErrorMsg(null);
     setSigningIn(true);
-    try {
-      await signInWithRedirect(auth, googleProvider);
-    } catch (error) {
+    if (typeof window !== 'undefined') {
+      window.sessionStorage.setItem(REDIRECT_PENDING_KEY, '1');
+    }
+    signInWithRedirect(auth, googleProvider).catch((error) => {
+      if (typeof window !== 'undefined') {
+        window.sessionStorage.removeItem(REDIRECT_PENDING_KEY);
+      }
       setErrorMsg(formatAuthError(error));
       setSigningIn(false);
-    }
+    });
   };
 
   return (
@@ -257,34 +244,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 {signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
               </button>
 
-              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
-                {!isEmbeddedFrame ? (
-                  <button
-                    type="button"
-                    onClick={handleRedirectSignIn}
-                    disabled={signingIn}
-                    className="w-full min-h-[42px] inline-flex items-center justify-center rounded-xl border border-zinc-300 dark:border-[#2C3442] px-4 py-2 font-medium text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] disabled:opacity-60 transition-colors"
-                  >
-                    Redirect directly to Google Sign-In
-                  </button>
-                ) : (
-                  <a
-                    href={typeof window !== 'undefined' ? window.location.href : '/'}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 dark:border-[#2C3442] px-4 py-2 font-medium text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors"
-                  >
-                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                    Open WTapp in new tab to sign in
-                  </a>
-                )}
-              </div>
-
               <label className="mt-4 flex items-start gap-3 min-h-[44px] py-1.5 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={autoSignIn}
-                  onChange={(e) => setAutoSignIn(e.target.checked)}
+                  onChange={(e) => handleToggleAutoSignIn(e.target.checked)}
                   className="mt-0.5 h-4 w-4 rounded border-zinc-300 dark:border-[#353E4E] text-zinc-900 dark:text-[#CBD5E1] focus:ring-slate-400 accent-zinc-900 dark:accent-slate-300 shrink-0"
                 />
                 <span className="text-xs text-zinc-600 dark:text-[#A3B0C2] leading-relaxed">
@@ -315,9 +279,29 @@ export const LoginView: React.FC<LoginViewProps> = ({
               {errorMsg && (
                 <div
                   role="alert"
-                  className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-700 dark:text-rose-300 break-words"
+                  className="mt-4 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-rose-50 dark:bg-rose-950/40 px-4 py-3 text-xs text-rose-700 dark:text-rose-300 break-words space-y-2.5"
                 >
-                  {errorMsg}
+                  <p>{errorMsg}</p>
+                  {popupBlocked && !isEmbeddedFrame && (
+                    <button
+                      type="button"
+                      onClick={handleRedirectSignIn}
+                      className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-rose-300 dark:border-rose-800 px-3 py-1.5 font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors"
+                    >
+                      Try redirect sign-in anyway
+                    </button>
+                  )}
+                  {isEmbeddedFrame && (
+                    <a
+                      href={typeof window !== 'undefined' ? window.location.href : '/'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-rose-300 dark:border-rose-800 px-3 py-1.5 font-semibold text-rose-800 dark:text-rose-200 hover:bg-rose-100 dark:hover:bg-rose-900/40 transition-colors"
+                    >
+                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                      Open WTapp in new tab to sign in
+                    </a>
+                  )}
                 </div>
               )}
 

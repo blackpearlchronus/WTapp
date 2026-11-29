@@ -59,6 +59,10 @@ export async function applyAuthPersistence(autoSignIn: boolean): Promise<void> {
   }
 }
 
+if (typeof window !== 'undefined' && window.localStorage.getItem('wtapp_auto_signin') === 'false') {
+  void applyAuthPersistence(false);
+}
+
 export enum OperationType {
   CREATE = 'create',
   UPDATE = 'update',
