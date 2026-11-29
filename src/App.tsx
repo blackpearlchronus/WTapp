@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import {
-  browserPopupRedirectResolver,
   getRedirectResult,
   onAuthStateChanged,
   signOut,
@@ -132,7 +131,7 @@ function WTappShell() {
       }
     });
 
-    void getRedirectResult(auth, browserPopupRedirectResolver)
+    void getRedirectResult(auth)
       .then((result) => {
         if (!mounted) return;
         if (result?.user) {
@@ -535,34 +534,65 @@ function WTappShell() {
         </div>
       </aside>
 
-      {/* Mobile Compact Header */}
-      <header className="md:hidden sticky top-0 z-30 h-14 px-3.5 border-b border-zinc-200 dark:border-[#222833] bg-white/95 dark:bg-[#0C0F14]/95 backdrop-blur-md flex items-center justify-between gap-2">
-        <WTappLogo size="sm" />
+      {/* Mobile Sticky Top Header + Upper Tabs */}
+      <header className="md:hidden sticky top-0 z-40 border-b border-zinc-200 dark:border-[#222833] bg-white/95 dark:bg-[#0C0F14]/95 backdrop-blur-md">
+        <div className="h-14 px-3.5 flex items-center justify-between gap-2">
+          <WTappLogo size="sm" />
 
-        <div className="flex items-center gap-1 shrink-0">
-          <PWAInstallButton compact className="px-2.5" />
-          <button
-            type="button"
-            onClick={() => setIsDark((prev) => !prev)}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors"
-          >
-            {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-          </button>
-          <button
-            type="button"
-            onClick={handleSignOut}
-            aria-label="Sign out"
-            className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-zinc-800 dark:text-[#E2E8F0] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors whitespace-nowrap"
-          >
-            <LogOut className="h-4 w-4" />
-            <span className="hidden sm:inline">Sign out</span>
-          </button>
+          <div className="flex items-center gap-1 shrink-0">
+            <PWAInstallButton compact className="px-2.5" />
+            <button
+              type="button"
+              onClick={() => setIsDark((prev) => !prev)}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="min-h-[44px] min-w-[44px] inline-flex items-center justify-center rounded-xl text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors"
+            >
+              {isDark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              aria-label="Sign out"
+              className="min-h-[44px] inline-flex items-center gap-1.5 rounded-xl px-2.5 text-xs font-semibold text-zinc-800 dark:text-[#E2E8F0] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors whitespace-nowrap"
+            >
+              <LogOut className="h-4 w-4" />
+              <span className="hidden sm:inline">Sign out</span>
+            </button>
+          </div>
         </div>
+
+        <nav
+          aria-label="Mobile navigation"
+          className="border-t border-zinc-100 dark:border-[#1B2029] px-2 py-1.5"
+        >
+          <div className="grid grid-cols-5 gap-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeTab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveTab(item.id)}
+                  className={`min-h-[44px] flex flex-col items-center justify-center gap-0.5 px-1 py-1 rounded-xl transition-colors ${
+                    active
+                      ? 'bg-[#181C24] text-white dark:bg-[#D5DCE6] dark:text-[#080A0E] font-semibold'
+                      : 'text-zinc-500 dark:text-[#8E98A8] hover:text-zinc-950 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-[#161B24]'
+                  }`}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
+                    {item.mobileLabel}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
       </header>
 
       {/* Main Content Area */}
-      <main className="flex-1 md:pl-64 pb-24 md:pb-10">
+      <main className="flex-1 md:pl-64 pb-10">
         <OfflineIndicator />
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
           {activeTab === 'dashboard' && (
@@ -621,36 +651,6 @@ function WTappShell() {
           )}
         </div>
       </main>
-
-      {/* Mobile Bottom Tab Bar */}
-      <nav
-        aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 left-0 right-0 z-40 border-t border-zinc-200 dark:border-[#222833] bg-white/95 dark:bg-[#0C0F14]/95 backdrop-blur-md pb-safe"
-      >
-        <div className="grid grid-cols-5 h-16">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = activeTab === item.id;
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => setActiveTab(item.id)}
-                className={`min-h-[44px] flex flex-col items-center justify-center gap-1 px-0.5 transition-colors ${
-                  active
-                    ? 'text-zinc-950 dark:text-[#EDF1F7] font-semibold'
-                    : 'text-zinc-500 dark:text-[#7D8796]'
-                }`}
-              >
-                <Icon className="h-5 w-5 shrink-0" />
-                <span className="text-[10px] font-medium tracking-tight whitespace-nowrap">
-                  {item.mobileLabel}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </nav>
     </div>
   );
 }

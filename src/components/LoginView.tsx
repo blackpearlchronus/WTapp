@@ -1,11 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
-  browserPopupRedirectResolver,
   signInWithPopup,
   signInWithRedirect,
   type User,
 } from 'firebase/auth';
-import { Moon, Sun, ShieldCheck, TrendingUp, Calendar, BookOpen, NotebookPen } from 'lucide-react';
+import {
+  BookOpen,
+  Calendar,
+  ExternalLink,
+  Moon,
+  NotebookPen,
+  ShieldCheck,
+  Sun,
+  TrendingUp,
+} from 'lucide-react';
 import { applyAuthPersistence, auth, googleProvider } from '../lib/firebase';
 import { PWAInstallButton } from './PWAInstallButton';
 import { WTappLogo } from './WTappLogo';
@@ -19,18 +27,21 @@ interface LoginViewProps {
 
 const AUTO_SIGNIN_STORAGE_KEY = 'wtapp_auto_signin';
 
+function getAuthErrorCode(error: unknown): string {
+  return typeof error === 'object' && error !== null && 'code' in error
+    ? String((error as { code?: string }).code || '')
+    : '';
+}
+
 function formatAuthError(error: unknown): string {
-  const code =
-    typeof error === 'object' && error !== null && 'code' in error
-      ? String((error as { code?: string }).code || '')
-      : '';
+  const code = getAuthErrorCode(error);
   const msg = error instanceof Error ? error.message : 'Unable to sign in with Google.';
 
   if (code === 'auth/popup-blocked' || msg.includes('popup-blocked')) {
-    return 'Sign-in popup was blocked by your browser. Allow popups for this site or use the redirect option below.';
+    return 'Google Sign-In popup was blocked by your browser. Allow popups for this site or open WTapp in a new tab.';
   }
   if (code === 'auth/popup-closed-by-user' || msg.includes('popup-closed-by-user')) {
-    return 'The Google sign-in window closed before finishing. Click Sign in with Google again, or try the redirect option below.';
+    return 'The Google sign-in window closed before finishing. Click Sign in with Google again.';
   }
   if (code === 'auth/cancelled-popup-request' || msg.includes('cancelled-popup-request')) {
     return 'Previous sign-in request was cancelled. Please try signing in again.';
@@ -38,6 +49,9 @@ function formatAuthError(error: unknown): string {
   if (code === 'auth/unauthorized-domain' || msg.includes('unauthorized-domain')) {
     const host = typeof window !== 'undefined' ? window.location.hostname : 'this domain';
     return `Domain "${host}" is not authorized in Firebase Authentication. Add it under Firebase Console -> Authentication -> Settings -> Authorized domains.`;
+  }
+  if (code === 'auth/operation-not-allowed' || msg.includes('operation-not-allowed')) {
+    return 'Google Sign-In provider is not enabled in Firebase Authentication.';
   }
   if (code === 'auth/network-request-failed' || msg.includes('network-request-failed')) {
     return 'Network error while contacting Google Sign-In. Check your connection and try again.';
@@ -60,10 +74,31 @@ export const LoginView: React.FC<LoginViewProps> = ({
     return saved === null ? true : saved === 'true';
   });
 
+  const isEmbeddedFrame = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return window.self !== window.top;
+    } catch {
+      return true;
+    }
+  }, []);
+
+  const isStandalonePWA = useMemo(() => {
+    if (typeof window === 'undefined') return false;
+    const nav = window.navigator as Navigator & { standalone?: boolean };
+    return (
+      window.matchMedia('(display-mode: standalone)').matches ||
+      nav.standalone === true
+    );
+  }, []);
+
+  // Keep persistence synced in the background so signInWithPopup/signInWithRedirect
+  // execute synchronously on button click without losing the browser user-gesture token.
   useEffect(() => {
     if (typeof window !== 'undefined') {
       window.localStorage.setItem(AUTO_SIGNIN_STORAGE_KEY, String(autoSignIn));
     }
+    void applyAuthPersistence(autoSignIn);
   }, [autoSignIn]);
 
   useEffect(() => {
@@ -85,16 +120,33 @@ export const LoginView: React.FC<LoginViewProps> = ({
     setErrorMsg(null);
     setSigningIn(true);
     try {
-      await applyAuthPersistence(autoSignIn);
-      const result = await signInWithPopup(
-        auth,
-        googleProvider,
-        browserPopupRedirectResolver
-      );
+      // On installed mobile PWAs where popups are unsupported, redirect directly
+      // to Google Sign-In; otherwise trigger signInWithPopup immediately on user gesture.
+      if (isStandalonePWA && !isEmbeddedFrame) {
+        await signInWithRedirect(auth, googleProvider);
+        return;
+      }
+
+      const result = await signInWithPopup(auth, googleProvider);
       if (result.user) {
         onAuthSuccess(result.user);
       }
     } catch (error) {
+      const code = getAuthErrorCode(error);
+      if (
+        !isEmbeddedFrame &&
+        (code === 'auth/popup-blocked' ||
+          code === 'auth/operation-not-supported-in-this-environment')
+      ) {
+        try {
+          await signInWithRedirect(auth, googleProvider);
+          return;
+        } catch (redirectErr) {
+          setErrorMsg(formatAuthError(redirectErr));
+          setSigningIn(false);
+          return;
+        }
+      }
       setErrorMsg(formatAuthError(error));
     } finally {
       setSigningIn(false);
@@ -105,12 +157,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
     setErrorMsg(null);
     setSigningIn(true);
     try {
-      await applyAuthPersistence(autoSignIn);
-      await signInWithRedirect(
-        auth,
-        googleProvider,
-        browserPopupRedirectResolver
-      );
+      await signInWithRedirect(auth, googleProvider);
     } catch (error) {
       setErrorMsg(formatAuthError(error));
       setSigningIn(false);
@@ -152,14 +199,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <TrendingUp className="h-5 w-5 text-zinc-800 dark:text-[#CBD5E1] shrink-0 mt-0.5" />
                 <div>
                   <h2 className="text-sm font-semibold text-zinc-950 dark:text-[#EDF1F7]">Progress Dashboard</h2>
-                  <p className="text-xs text-zinc-600 dark:text-[#8E98A8] mt-0.5">Streaks, personal bests, and lift progression charts.</p>
+                  <p className="text-xs text-zinc-600 dark:text-[#8E98A8] mt-0.5">Streaks, personal bests, sets, reps, and lift progression charts.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 pt-2">
                 <NotebookPen className="h-5 w-5 text-zinc-800 dark:text-[#CBD5E1] shrink-0 mt-0.5" />
                 <div>
                   <h2 className="text-sm font-semibold text-zinc-950 dark:text-[#EDF1F7]">Workout Jotter</h2>
-                  <p className="text-xs text-zinc-600 dark:text-[#8E98A8] mt-0.5">Log weights in LBS or KG across every equipment category.</p>
+                  <p className="text-xs text-zinc-600 dark:text-[#8E98A8] mt-0.5">Log weights in LBS or KG with sets and reps across every category.</p>
                 </div>
               </div>
               <div className="flex items-start gap-3 pt-2">
@@ -207,8 +254,31 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"
                   />
                 </svg>
-                {signingIn ? 'Signing in...' : 'Sign in with Google'}
+                {signingIn ? 'Opening Google Sign-In...' : 'Sign in with Google'}
               </button>
+
+              <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+                {!isEmbeddedFrame ? (
+                  <button
+                    type="button"
+                    onClick={handleRedirectSignIn}
+                    disabled={signingIn}
+                    className="w-full min-h-[42px] inline-flex items-center justify-center rounded-xl border border-zinc-300 dark:border-[#2C3442] px-4 py-2 font-medium text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] disabled:opacity-60 transition-colors"
+                  >
+                    Redirect directly to Google Sign-In
+                  </button>
+                ) : (
+                  <a
+                    href={typeof window !== 'undefined' ? window.location.href : '/'}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-xl border border-zinc-300 dark:border-[#2C3442] px-4 py-2 font-medium text-zinc-700 dark:text-[#CBD5E1] hover:bg-zinc-100 dark:hover:bg-[#161B24] transition-colors"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    Open WTapp in new tab to sign in
+                  </a>
+                )}
+              </div>
 
               <label className="mt-4 flex items-start gap-3 min-h-[44px] py-1.5 cursor-pointer select-none">
                 <input
@@ -227,23 +297,17 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 </span>
               </label>
 
-              {(slowSignIn || errorMsg) && (
+              {slowSignIn && (
                 <div className="mt-3 flex items-center justify-between gap-2 text-xs">
-                  {slowSignIn && (
-                    <button
-                      type="button"
-                      onClick={() => setSigningIn(false)}
-                      className="text-zinc-500 dark:text-[#8E98A8] hover:text-zinc-950 dark:hover:text-white underline"
-                    >
-                      Reset sign-in
-                    </button>
-                  )}
+                  <span className="text-zinc-500 dark:text-[#8E98A8]">
+                    Popup taking too long?
+                  </span>
                   <button
                     type="button"
-                    onClick={handleRedirectSignIn}
-                    className="ml-auto text-zinc-800 dark:text-[#CBD5E1] hover:underline font-medium"
+                    onClick={() => setSigningIn(false)}
+                    className="text-zinc-800 dark:text-[#CBD5E1] hover:underline font-medium"
                   >
-                    Use redirect sign-in instead
+                    Reset sign-in
                   </button>
                 </div>
               )}

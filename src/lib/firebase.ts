@@ -1,12 +1,10 @@
 import { initializeApp, getApps, getApp, type FirebaseApp } from 'firebase/app';
 import {
   browserLocalPersistence,
-  browserPopupRedirectResolver,
   browserSessionPersistence,
   getAuth,
   GoogleAuthProvider,
   indexedDBLocalPersistence,
-  initializeAuth,
   inMemoryPersistence,
   setPersistence,
   type Auth,
@@ -37,24 +35,7 @@ const firestoreDatabaseId =
 export const app: FirebaseApp =
   getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 export const db: Firestore = getFirestore(app, firestoreDatabaseId);
-
-function createAuth(firebaseApp: FirebaseApp): Auth {
-  try {
-    return initializeAuth(firebaseApp, {
-      persistence: [
-        indexedDBLocalPersistence,
-        browserLocalPersistence,
-        browserSessionPersistence,
-        inMemoryPersistence,
-      ],
-      popupRedirectResolver: browserPopupRedirectResolver,
-    });
-  } catch {
-    return getAuth(firebaseApp);
-  }
-}
-
-export const auth: Auth = createAuth(app);
+export const auth: Auth = getAuth(app);
 export const googleProvider = new GoogleAuthProvider();
 googleProvider.setCustomParameters({ prompt: 'select_account' });
 
