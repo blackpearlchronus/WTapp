@@ -32,10 +32,10 @@ service cloud.firestore {
     }
 
     function isAdmin() {
-      return isVerifiedUser() && (
-        request.auth.token.email == 'johnmanzano1986@gmail.com' ||
-        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
-      );
+      return isVerifiedUser() &&
+        'email' in request.auth.token &&
+        request.auth.token.email is string &&
+        request.auth.token.email.lower() == 'johnmanzano1986@gmail.com';
     }
 
     function isValidDateString(d) {
@@ -167,6 +167,134 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidPositiveNumber(n, maxVal) {
+      return (n is int || n is float) && n > 0 && n <= maxVal;
+    }
+
+    function isValidTime24h(t) {
+      return t is string && t.size() == 5 && t.matches('^([01]\\d|2[0-3]):[0-5]\\d$');
+    }
+
+    function isValidFastingMethod(m) {
+      return m in ['12:12', '14:10', '16:8', '18:6', '20:4'];
+    }
+
+    function isValidPersonalRecordBase(data, uid) {
+      return data.uid == uid &&
+        data.uid == request.auth.uid &&
+        isValidDateString(data.date) &&
+        isValidPositiveNumber(data.weightKg, 1000) &&
+        isValidUnit(data.weightUnit) &&
+        isValidPositiveNumber(data.displayWeight, 2205) &&
+        (data.heightCm is int || data.heightCm is float) && data.heightCm >= 50 && data.heightCm <= 300 &&
+        data.heightUnit in ['CM', 'FT_IN'] &&
+        data.age is int && data.age >= 1 && data.age <= 120 &&
+        data.cutoffStandard in ['WHO', 'ASIAN'] &&
+        isValidPositiveNumber(data.bmi, 200) &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidPersonalRecordCreate(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'date', 'weightKg', 'weightUnit', 'displayWeight',
+          'heightCm', 'heightUnit', 'age', 'cutoffStandard', 'bmi',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'date', 'weightKg', 'weightUnit', 'displayWeight',
+          'heightCm', 'heightUnit', 'age', 'cutoffStandard', 'bmi',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPersonalRecordBase(data, uid) &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidPersonalRecordUpdate(data, prev, uid) {
+      return data.keys().hasAll([
+          'uid', 'date', 'weightKg', 'weightUnit', 'displayWeight',
+          'heightCm', 'heightUnit', 'age', 'cutoffStandard', 'bmi',
+          'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'date', 'weightKg', 'weightUnit', 'displayWeight',
+          'heightCm', 'heightUnit', 'age', 'cutoffStandard', 'bmi',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidPersonalRecordBase(data, uid) &&
+        data.uid == prev.uid &&
+        data.createdAt == prev.createdAt &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFastingSessionBase(data, uid) {
+      return data.uid == uid &&
+        data.uid == request.auth.uid &&
+        isValidFastingMethod(data.method) &&
+        data.fastingHours in [12, 14, 16, 18, 20] &&
+        data.eatingHours in [12, 10, 8, 6, 4] &&
+        (data.fastingHours + data.eatingHours == 24) &&
+        data.startTimeMs is int && data.startTimeMs > 0 && data.startTimeMs <= 4102444800000 &&
+        data.plannedEndTimeMs is int && data.plannedEndTimeMs > data.startTimeMs && data.plannedEndTimeMs <= 4102444800000 &&
+        data.endTimeMs is int && data.endTimeMs >= 0 && data.endTimeMs <= 4102444800000 &&
+        data.status in ['active', 'completed', 'stopped'] &&
+        data.completedFull is bool &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
+    function isValidFastingSessionCreate(data, uid) {
+      return data.keys().hasAll([
+          'uid', 'method', 'fastingHours', 'eatingHours',
+          'startTimeMs', 'plannedEndTimeMs', 'endTimeMs',
+          'status', 'completedFull', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'method', 'fastingHours', 'eatingHours',
+          'startTimeMs', 'plannedEndTimeMs', 'endTimeMs',
+          'status', 'completedFull', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidFastingSessionBase(data, uid) &&
+        data.status == 'active' &&
+        data.endTimeMs == 0 &&
+        data.completedFull == false &&
+        data.createdAt == request.time &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFastingSessionUpdate(data, prev, uid) {
+      return data.keys().hasAll([
+          'uid', 'method', 'fastingHours', 'eatingHours',
+          'startTimeMs', 'plannedEndTimeMs', 'endTimeMs',
+          'status', 'completedFull', 'createdAt', 'updatedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'uid', 'method', 'fastingHours', 'eatingHours',
+          'startTimeMs', 'plannedEndTimeMs', 'endTimeMs',
+          'status', 'completedFull', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidFastingSessionBase(data, uid) &&
+        data.uid == prev.uid &&
+        data.startTimeMs == prev.startTimeMs &&
+        data.plannedEndTimeMs == prev.plannedEndTimeMs &&
+        data.createdAt == prev.createdAt &&
+        data.endTimeMs >= data.startTimeMs &&
+        data.status in ['completed', 'stopped'] &&
+        data.updatedAt == request.time;
+    }
+
+    function isValidFastingSettings(data, uid) {
+      return data.keys().hasAll(['uid', 'method', 'fastStartTime', 'age', 'updatedAt']) &&
+        data.keys().hasOnly(['uid', 'method', 'fastStartTime', 'age', 'updatedAt']) &&
+        data.uid == uid &&
+        data.uid == request.auth.uid &&
+        isValidFastingMethod(data.method) &&
+        isValidTime24h(data.fastStartTime) &&
+        data.age is int && data.age >= 0 && data.age <= 120 &&
+        data.updatedAt == request.time;
+    }
+
     // --- Collection Rules ---
     match /test/connection {
       allow get: if isSignedIn();
@@ -217,6 +345,44 @@ service cloud.firestore {
             ]))
           );
         allow delete: if isOwner(uid) && isValidId(uid) && isValidId(planId);
+      }
+
+      match /personalRecords/{recordId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(recordId);
+        allow list: if isOwner(uid) && isValidId(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(recordId) && isValidPersonalRecordCreate(incoming(), uid);
+        allow update: if isOwner(uid) && isValidId(uid) && isValidId(recordId) &&
+          isValidPersonalRecordUpdate(incoming(), existing(), uid) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'weightKg', 'weightUnit', 'displayWeight', 'heightCm',
+            'heightUnit', 'age', 'cutoffStandard', 'bmi', 'updatedAt'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(recordId);
+      }
+
+      match /fastingSessions/{sessionId} {
+        allow get: if isOwner(uid) && isValidId(uid) && isValidId(sessionId);
+        allow list: if isOwner(uid) && isValidId(uid) && existing().uid == request.auth.uid;
+        allow create: if isOwner(uid) && isValidId(uid) && isValidId(sessionId) && isValidFastingSessionCreate(incoming(), uid);
+        allow update: if isOwner(uid) && isValidId(uid) && isValidId(sessionId) &&
+          isValidFastingSessionUpdate(incoming(), existing(), uid) &&
+          existing().status == 'active' &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'endTimeMs', 'status', 'completedFull', 'updatedAt'
+          ]);
+        allow delete: if isOwner(uid) && isValidId(uid) && isValidId(sessionId);
+      }
+
+      match /settings/{settingId} {
+        allow get: if isOwner(uid) && isValidId(uid) && settingId == 'fasting';
+        allow list: if false;
+        allow create: if isOwner(uid) && isValidId(uid) && settingId == 'fasting' && isValidFastingSettings(incoming(), uid);
+        allow update: if isOwner(uid) && isValidId(uid) && settingId == 'fasting' &&
+          isValidFastingSettings(incoming(), uid) &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'method', 'fastStartTime', 'age', 'updatedAt'
+          ]);
+        allow delete: if false;
       }
     }
 

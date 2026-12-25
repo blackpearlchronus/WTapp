@@ -1,20 +1,20 @@
 /**
  * Admin access configuration for WTapp.
- * Only accounts listed here (and verified in Firestore Security Rules)
- * can configure the GCash donation QR portal.
+ * Strictly restricted to the owner account (also enforced in Firestore Security Rules).
+ * No other email address can configure the GCash donation QR portal.
  */
-const envAdmin =
-  typeof import.meta !== 'undefined' && import.meta.env?.VITE_ADMIN_EMAIL
-    ? String(import.meta.env.VITE_ADMIN_EMAIL).trim().toLowerCase()
-    : '';
+export const ADMIN_EMAIL = 'johnmanzano1986@gmail.com' as const;
 
-export const ADMIN_EMAILS: string[] = Array.from(
-  new Set(
-    ['johnmanzano1986@gmail.com', envAdmin].filter((email) => email.length > 0)
-  )
-);
+export const ADMIN_EMAILS: readonly string[] = [ADMIN_EMAIL];
 
 export function isAdminEmail(email?: string | null): boolean {
   if (!email) return false;
-  return ADMIN_EMAILS.includes(email.trim().toLowerCase());
+  return email.trim().toLowerCase() === ADMIN_EMAIL;
+}
+
+export function isAdminUser(
+  user?: { email?: string | null; emailVerified?: boolean } | null
+): boolean {
+  if (!user || !user.emailVerified) return false;
+  return isAdminEmail(user.email);
 }

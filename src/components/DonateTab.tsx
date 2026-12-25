@@ -175,7 +175,7 @@ export const DonateTab: React.FC<DonateTabProps> = ({
   ): Promise<void> => {
     const file = e.target.files?.[0];
     e.target.value = '';
-    if (!file) return;
+    if (!isAdmin || !file) return;
 
     setCfgError(null);
     setCfgProcessingImage(true);

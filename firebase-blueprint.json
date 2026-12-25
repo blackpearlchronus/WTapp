@@ -237,6 +237,195 @@
         "updatedBy",
         "updatedAt"
       ]
+    },
+    "PersonalRecord": {
+      "title": "PersonalRecord",
+      "description": "Body metric entry (weight, height, age, BMI, cutoff standard) kept private to the account owner.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "date": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 10,
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+          "description": "Measurement date in YYYY-MM-DD format."
+        },
+        "weightKg": {
+          "type": "number",
+          "description": "Body weight normalized to kilograms (greater than 0, up to 1000)."
+        },
+        "weightUnit": {
+          "type": "string",
+          "enum": ["KG", "LBS"],
+          "description": "Preferred weight unit entered by the user."
+        },
+        "displayWeight": {
+          "type": "number",
+          "description": "Weight value in the user's selected unit."
+        },
+        "heightCm": {
+          "type": "number",
+          "description": "Height normalized to centimeters (50 to 300)."
+        },
+        "heightUnit": {
+          "type": "string",
+          "enum": ["CM", "FT_IN"],
+          "description": "Preferred height unit entered by the user."
+        },
+        "age": {
+          "type": "integer",
+          "description": "User age in years (1 to 120)."
+        },
+        "cutoffStandard": {
+          "type": "string",
+          "enum": ["WHO", "ASIAN"],
+          "description": "Selected adult BMI classification cutoff standard."
+        },
+        "bmi": {
+          "type": "number",
+          "description": "Calculated BMI (weightKg / heightMeters^2)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "date",
+        "weightKg",
+        "weightUnit",
+        "displayWeight",
+        "heightCm",
+        "heightUnit",
+        "age",
+        "cutoffStandard",
+        "bmi",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FastingSession": {
+      "title": "FastingSession",
+      "description": "Private fasting timer session and historical log for a user.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["12:12", "14:10", "16:8", "18:6", "20:4"],
+          "description": "Selected fasting:eating ratio."
+        },
+        "fastingHours": {
+          "type": "integer",
+          "enum": [12, 14, 16, 18, 20],
+          "description": "Target fasting hours."
+        },
+        "eatingHours": {
+          "type": "integer",
+          "enum": [12, 10, 8, 6, 4],
+          "description": "Target eating hours."
+        },
+        "startTimeMs": {
+          "type": "integer",
+          "description": "Fast start Unix epoch timestamp in milliseconds."
+        },
+        "plannedEndTimeMs": {
+          "type": "integer",
+          "description": "Planned fast end Unix epoch timestamp in milliseconds."
+        },
+        "endTimeMs": {
+          "type": "integer",
+          "description": "Actual fast end Unix epoch timestamp in milliseconds (0 while active)."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "completed", "stopped"],
+          "description": "Current session state."
+        },
+        "completedFull": {
+          "type": "boolean",
+          "description": "True if the user completed the full target fasting window."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": [
+        "uid",
+        "method",
+        "fastingHours",
+        "eatingHours",
+        "startTimeMs",
+        "plannedEndTimeMs",
+        "endTimeMs",
+        "status",
+        "completedFull",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "FastingSettings": {
+      "title": "FastingSettings",
+      "description": "User's private fasting schedule preferences and confirmed age.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Owner Firebase Auth UID."
+        },
+        "method": {
+          "type": "string",
+          "enum": ["12:12", "14:10", "16:8", "18:6", "20:4"],
+          "description": "Default fasting method."
+        },
+        "fastStartTime": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 5,
+          "pattern": "^([01]\\d|2[0-3]):[0-5]\\d$",
+          "description": "Preferred daily fast start time in HH:MM 24-hour format."
+        },
+        "age": {
+          "type": "integer",
+          "description": "User's confirmed age (0 if unset, 1-120 if set)."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["uid", "method", "fastStartTime", "age", "updatedAt"]
     }
   },
   "firestore": {
@@ -251,6 +440,18 @@
     "/users/{uid}/plans/{planId}": {
       "schema": { "$ref": "#/entities/PlannedWorkout" },
       "description": "Private future workout plans for the Workout Planner."
+    },
+    "/users/{uid}/personalRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/PersonalRecord" },
+      "description": "Private body weight, height, age, and BMI measurement records."
+    },
+    "/users/{uid}/fastingSessions/{sessionId}": {
+      "schema": { "$ref": "#/entities/FastingSession" },
+      "description": "Private active fasting timer and historical fasting sessions."
+    },
+    "/users/{uid}/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/FastingSettings" },
+      "description": "Private per-user preferences including fasting schedule and age."
     },
     "/appConfig/{configId}": {
       "schema": { "$ref": "#/entities/DonationConfig" },
